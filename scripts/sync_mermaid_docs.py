@@ -10,19 +10,22 @@ from pathlib import Path
 from scripts.validate_marketplace import VERSION, require
 
 
+UPSTREAM_DOCS_PATH = "packages/docs"
+UPSTREAM_DOCS_URL = f"https://github.com/mermaid-js/mermaid/blob/develop/{UPSTREAM_DOCS_PATH}"
 CONFIG_NAMES = ("configuration", "directives", "layouts", "math", "theming", "tidy-tree")
 LINK = re.compile(r"(!?)\[([^\]]*)\]\(([^)]+)\)")
 
 
 def fix_links(content, filename, filenames):
     section = "config" if filename.startswith("config-") else "syntax"
+    source_prefix = f"../../{UPSTREAM_DOCS_PATH}/"
 
     def replace(match):
         image, label, target = match.groups()
         if target.startswith(("http://", "https://", "#", "mailto:")):
             return match.group(0)
-        if target.startswith("../../packages/mermaid/src/docs/"):
-            target = "https://github.com/mermaid-js/mermaid/blob/develop/packages/mermaid/src/docs/" + target.removeprefix("../../packages/mermaid/src/docs/")
+        if target.startswith(source_prefix):
+            target = f"{UPSTREAM_DOCS_URL}/{target.removeprefix(source_prefix)}"
         elif target.startswith("/"):
             target = "https://mermaid.js.org" + target
         else:
@@ -31,7 +34,7 @@ def fix_links(content, filename, filenames):
             if clean.removeprefix("./") in filenames:
                 return match.group(0)
             if clean.startswith(("./img/", "img/")):
-                target = "https://github.com/mermaid-js/mermaid/blob/develop/packages/mermaid/src/docs/" + section + "/" + clean.removeprefix("./") + suffix
+                target = f"{UPSTREAM_DOCS_URL}/{section}/{clean.removeprefix('./')}{suffix}"
             else:
                 name = Path(clean).name
                 bundled = ("config-" if "/config/" in clean or section == "config" else "") + name
@@ -49,10 +52,11 @@ def fix_links(content, filename, filenames):
 
 
 def sync_docs(source, plugin):
-    sources = {path.name: path for path in (source / "docs/syntax").glob("*.md")}
+    docs = source / UPSTREAM_DOCS_PATH
+    sources = {path.name: path for path in (docs / "syntax").glob("*.md")}
     require(bool(sources), "No Mermaid syntax documentation found")
     for name in CONFIG_NAMES:
-        path = source / f"docs/config/{name}.md"
+        path = docs / "config" / f"{name}.md"
         require(path.is_file(), f"Missing Mermaid configuration reference: {path}")
         sources[f"config-{name}.md"] = path
     contents = {name: fix_links(path.read_text(encoding="utf-8"), name, sources)

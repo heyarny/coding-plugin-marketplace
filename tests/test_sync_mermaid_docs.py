@@ -13,8 +13,8 @@ class MermaidSyncTests(unittest.TestCase):
         root = Path(temporary.name)
         self.source = root / "upstream"
         self.plugin = root / "plugin"
-        self.syntax = self.source / "docs/syntax"
-        self.config = self.source / "docs/config"
+        self.syntax = self.source / "packages/docs/syntax"
+        self.config = self.source / "packages/docs/config"
         self.references = self.plugin / "skills/mermaid/references"
         for directory in (self.syntax, self.config, self.references, self.plugin / ".claude-plugin"):
             directory.mkdir(parents=True)
@@ -27,7 +27,7 @@ class MermaidSyncTests(unittest.TestCase):
             "[Icons](../config/icons.md)\n"
             "[Schema](/config/schema-docs/config)\n"
             "[Flowchart](./flowchart.md)\n"
-            "[Source](../../packages/mermaid/src/docs/syntax/flowchart.md)\n"
+            "[Source](../../packages/docs/syntax/flowchart.md)\n"
             "![Example](img/example.png)\n"
             "```mermaid\nflowchart TD\n A --> B\n```\n"
         )
@@ -44,8 +44,8 @@ class MermaidSyncTests(unittest.TestCase):
         self.assertIn("https://mermaid.js.org/config/icons.html", content)
         self.assertIn("https://mermaid.js.org/config/schema-docs/config", content)
         self.assertIn("[Flowchart](./flowchart.md)", content)
-        self.assertIn("https://github.com/mermaid-js/mermaid/blob/develop/packages/mermaid/src/docs/syntax/flowchart.md", content)
-        self.assertIn("[Example](https://github.com/mermaid-js/mermaid/blob/develop/packages/mermaid/src/docs/syntax/img/example.png)", content)
+        self.assertIn("https://github.com/mermaid-js/mermaid/blob/develop/packages/docs/syntax/flowchart.md", content)
+        self.assertIn("[Example](https://github.com/mermaid-js/mermaid/blob/develop/packages/docs/syntax/img/example.png)", content)
         self.assertIn("```mermaid\nflowchart TD\n A --> B\n```", content)
         self.assertEqual((self.references / "config-directives.md").read_text(), "[Config](config-configuration.md)\n")
         for manifest in self.manifests:
